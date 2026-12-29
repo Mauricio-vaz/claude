@@ -1,0 +1,51 @@
+body{font-family:'Courier New',Courier,monospace;
+    text-align:center;
+    background:#428866;
+    color:#14252a;
+    margin:0;
+    padding:16px
+}
+
+.campo{
+    margin:8px
+}
+
+.campo label{
+    display:block
+}
+
+input[type=text]{
+    text-align:center;
+    background:rgba(255,255,255,.75);
+    height:20px;
+    border:none;
+    border-radius:10px;
+    line-height:30px;
+    width:100%;
+    max-width:250px;
+    font:inherit
+}
+
+.estado label,button{
+    display:inline-block;
+    background:#cfe6c4;
+    border-radius:8px;
+    padding:8px 10px;
+    margin:5px;
+    cursor:pointer
+}
+
+button{
+    border:none;
+    font:inherit;
+    color:inherit
+}
+
+#aviso{
+    color:#fff;
+    font-weight:bold
+}
+
+#resultado{
+    white-space:pre-wrap
+}

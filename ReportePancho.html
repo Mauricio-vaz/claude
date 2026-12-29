@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Reporte De Unidades</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Reporte De Unidades</h1>
+  <div id="campos"></div>
+  <div class="estado">
+    <label><input type="radio" name="estado" value="ÁREA LIMPIA"> Limpia</label>
+    <label><input type="radio" name="estado" value="ÁREA SUCIA"> Sucia</label>
+  </div>
+  <button id="copiar">Copiar</button>
+  <p id="aviso" role="status"></p>
+  <h2>Resultado:</h2>
+  <p id="resultado"></p>
+
+<script src="Unidades.js"></script>
+<script>
+  // [id de la casilla, título en el reporte]
+  const TIPOS = [
+    ['hormiga','HORMIGA'], ['rabon','RABÓN'], ['torton','TORTÓN'],
+    ['plana','PLANAS'], ['isuzu','ISUZU'], ['nissan','NISSAN']
+  ];
+  const lista = typeof unidades === 'undefined' ? {} : unidades;
+  const $ = id => document.getElementById(id);
+  const normal = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  $('campos').innerHTML = TIPOS.map(([id, titulo]) =>
+    `<div class="campo"><label for="${id}">${titulo}:</label><input type="text" inputmode="decimal" id="${id}" placeholder="Ej. 5, 12"></div>`
+  ).join('');
+
+  // Busca el número solo entre las unidades del tipo de esa casilla
+  function buscarClave(texto, casilla){
+    const hallada = Object.entries(lista).find(([numero, u]) =>
+      Number(numero) === Number(texto) && normal(u.tipo).split(' ')[0] === casilla);
+    return hallada && hallada[1].clave;
+  }
+
+  function generar(){
+    const estado = document.querySelector('input[name=estado]:checked');
+    const faltan = [], errores = [];
+    let total = 0, cuerpo = '';
+
+    for (const [id, titulo] of TIPOS){
+      const claves = [];
+      for (const texto of $(id).value.split(/[\s,.]+/).filter(Boolean)){
+        if (!/^\d+$/.test(texto)){ errores.push(texto); continue; }
+        let clave = buscarClave(texto, id);
+        if (!clave){
+          clave = (id === 'plana' ? 'VP-0' : 'V-0') + String(Number(texto)).padStart(2, '0');
+          faltan.push(clave);
+        }
+        claves.push(clave);
+      }
+      if (claves.length) cuerpo += `*${titulo}:*\n${claves.join('\n')}\n\n`;
+      total += claves.length;
+    }
+
+    $('resultado').textContent = estado && total
+      ? `*${estado.value}:*\n\n${cuerpo}Total de unidades en ${estado.value}: ${total}`
+      : (total ? 'Elige Limpia o Sucia.' : '');
+
+    const avisos = [];
+    if (typeof unidades === 'undefined') avisos.push('No se encontró Unidades.js.');
+    if (faltan.length) avisos.push('No están en la lista: ' + faltan.join(', '));
+    if (errores.length) avisos.push('No se entendió: ' + errores.join(', '));
+    $('aviso').textContent = avisos.join(' ');
+    return Boolean(estado && total);
+  }
+
+  document.addEventListener('input', generar);
+
+  $('copiar').addEventListener('click', () => {
+    if (!generar()){ $('aviso').textContent = 'Escribe unidades y elige Limpia o Sucia.'; return; }
+    const area = document.createElement('textarea');
+    area.value = $('resultado').textContent;
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    $('aviso').textContent = ok ? 'Copiado' : 'No se pudo copiar.';
+  });
+
+  generar();
+</script>
+</body>
+</html>
